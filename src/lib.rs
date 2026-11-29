@@ -52,7 +52,10 @@ impl RjsDocument {
 /// Use [`parse_source_with_loader`] when the source contains imports.
 pub fn parse_source(source: &str) -> Result<HashMap<String, Value>, String> {
     parse_source_with_loader(source, |_| {
-        Err("this source parser has no import resolver; use parse_file or parse_source_with_loader".into())
+        Err(
+            "this source parser has no import resolver; use parse_file or parse_source_with_loader"
+                .into(),
+        )
     })
 }
 
@@ -77,9 +80,14 @@ where
 pub fn load_module(path: impl AsRef<Path>) -> Result<HashMap<String, Value>, String> {
     let path = absolute_existing_file(path.as_ref())?;
     if path.extension().and_then(|x| x.to_str()) != Some("rjs") {
-        return Err(format!("RJS module '{}' must use the .rjs extension", path.display()));
+        return Err(format!(
+            "RJS module '{}' must use the .rjs extension",
+            path.display()
+        ));
     }
-    let mut loader = Loader { active: HashSet::new() };
+    let mut loader = Loader {
+        active: HashSet::new(),
+    };
     loader.load_rjs(&path)
 }
 
@@ -87,16 +95,24 @@ pub fn load_module(path: impl AsRef<Path>) -> Result<HashMap<String, Value>, Str
 pub fn parse_file(path: impl AsRef<Path>) -> Result<RjsDocument, String> {
     let path = absolute_existing_file(path.as_ref())?;
     if path.extension().and_then(|x| x.to_str()) != Some("rjs") {
-        return Err(format!("RJS entry '{}' must use the .rjs extension", path.display()));
+        return Err(format!(
+            "RJS entry '{}' must use the .rjs extension",
+            path.display()
+        ));
     }
-    let mut loader = Loader { active: HashSet::new() };
+    let mut loader = Loader {
+        active: HashSet::new(),
+    };
     let exports = loader.load_rjs(&path)?;
     let main = exports
         .get("main")
         .cloned()
         .ok_or_else(|| format!("RJS entry '{}' must export `main`", path.display()))?;
     if !main.is_object() {
-        return Err(format!("RJS entry '{}' export `main` must be an object", path.display()));
+        return Err(format!(
+            "RJS entry '{}' export `main` must be an object",
+            path.display()
+        ));
     }
     Ok(RjsDocument { exports, main })
 }
@@ -127,14 +143,17 @@ impl Loader {
         let canonical = fs::canonicalize(path)
             .map_err(|e| format!("cannot resolve imported RJS file '{}': {e}", path.display()))?;
         if !self.active.insert(canonical.clone()) {
-            return Err(format!("cyclic RJS import detected at '{}'", canonical.display()));
+            return Err(format!(
+                "cyclic RJS import detected at '{}'",
+                canonical.display()
+            ));
         }
 
         let result = (|| {
             let source = fs::read_to_string(&canonical)
                 .map_err(|e| format!("cannot read RJS file '{}': {e}", canonical.display()))?;
-            let mut parser = Parser::new(&source)
-                .map_err(|e| format!("{}: {e}", canonical.display()))?;
+            let mut parser =
+                Parser::new(&source).map_err(|e| format!("{}: {e}", canonical.display()))?;
             let current = canonical.clone();
             let mut import_loader = |specifier: &str| -> Result<HashMap<String, Value>, String> {
                 let resolved = resolve_import(&current, specifier)?;
@@ -164,14 +183,20 @@ fn resolve_import(current_file: &Path, specifier: &str) -> Result<PathBuf, Strin
     }
     let parent = current_file.parent().unwrap_or_else(|| Path::new("."));
     let joined = parent.join(spec);
-    let resolved = fs::canonicalize(&joined)
-        .map_err(|e| format!("cannot resolve import '{specifier}' from '{}': {e}", current_file.display()))?;
+    let resolved = fs::canonicalize(&joined).map_err(|e| {
+        format!(
+            "cannot resolve import '{specifier}' from '{}': {e}",
+            current_file.display()
+        )
+    })?;
     if !resolved.is_file() {
         return Err(format!("import '{}' is not a file", resolved.display()));
     }
     match resolved.extension().and_then(|x| x.to_str()) {
         Some("rjs") | Some("json") => Ok(resolved),
-        _ => Err(format!("unsupported import extension in '{specifier}'; expected .rjs or .json")),
+        _ => Err(format!(
+            "unsupported import extension in '{specifier}'; expected .rjs or .json"
+        )),
     }
 }
 

@@ -301,11 +301,11 @@ impl Evaluator {
     fn exec_block(&mut self, body: &[Stmt]) -> Result<Flow, String> {
         let mut last = Value::Null;
         for s in body {
-          let f = self.exec_stmt(s)?;
-          if f.returned {
-              return Ok(f);
-          }
-          last = f.value;
+            let f = self.exec_stmt(s)?;
+            if f.returned {
+                return Ok(f);
+            }
+            last = f.value;
         }
         Ok(Flow {
             value: last,
