@@ -1,0 +1,22 @@
+[package]
+name = "rjs"
+version = "0.5.0"
+edition = "2024"
+description = "Referenced JSON Script language runtime and command-line tool"
+license = "MIT"
+
+[lib]
+name = "rjs"
+path = "src/lib.rs"
+
+[[bin]]
+name = "rjs"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

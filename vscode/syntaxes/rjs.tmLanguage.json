@@ -1,0 +1,22 @@
+{
+  "scopeName": "source.rjs",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#keywords" },
+    { "include": "#types" },
+    { "include": "#numbers" },
+    { "include": "#constants" }
+  ],
+  "repository": {
+    "comments": { "patterns": [
+      { "name": "comment.line.double-slash.rjs", "match": "//.*$" },
+      { "name": "comment.block.rjs", "begin": "/\\*", "end": "\\*/" }
+    ]},
+    "strings": { "name": "string.quoted.double.rjs", "begin": "\"", "end": "\"", "patterns": [{ "name": "constant.character.escape.rjs", "match": "\\\\." }] },
+    "keywords": { "patterns": [{ "name": "keyword.control.rjs", "match": "\\b(import|from|as|export|type|func|if|else|for|return)\\b" }] },
+    "types": { "patterns": [{ "name": "storage.type.rjs", "match": "\\b(string|number|bool|null|array|object|any)\\b" }] },
+    "numbers": { "patterns": [{ "name": "constant.numeric.rjs", "match": "\\b[0-9]+(\\.[0-9]+)?([eE][+-]?[0-9]+)?\\b" }] },
+    "constants": { "patterns": [{ "name": "constant.language.rjs", "match": "\\b(true|false|null)\\b" }] }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "rjs-language-support",
+  "displayName": "RJS Language Support",
+  "description": "Language support and Language Server Protocol for Referenced JSON Script (RJS).",
+  "version": "0.5.0",
+  "publisher": "keshe-studio",
+  "license": "MIT",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Programming Languages"],
+  "activationEvents": ["onLanguage:rjs"],
+  "main": "./src/extension.js",
+  "contributes": {
+    "languages": [{
+      "id": "rjs",
+      "aliases": ["RJS", "Referenced JSON Script"],
+      "extensions": [".rjs"],
+      "configuration": "./language-configuration.json"
+    }],
+    "grammars": [{
+      "language": "rjs",
+      "scopeName": "source.rjs",
+      "path": "./syntaxes/rjs.tmLanguage.json"
+    }]
+  },
+  "scripts": { "check": "node --check src/extension.js && node --check server/server.js" },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1",
+    "vscode-languageserver": "^9.0.1",
+    "vscode-languageserver-textdocument": "^1.0.11"
+  },
+  "devDependencies": { "@vscode/vsce": "^2.26.1" }
+}
